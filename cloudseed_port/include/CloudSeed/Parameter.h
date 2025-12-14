@@ -1,6 +1,8 @@
 #ifndef PARAMETER
 #define PARAMETER
 
+namespace CloudSeed
+{
 enum class Parameter
 {
 	// Input
@@ -85,5 +87,6 @@ enum class Parameter
 
 	Unused = 999
 };
+}
 
 #endif

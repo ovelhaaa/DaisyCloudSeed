@@ -3,6 +3,7 @@
 #include <CloudSeed/ReverbController.h>
 #include <CloudSeed/AudioLib/ValueTables.h>
 #include <CloudSeed/FastSin.h>
+#include "Generator.h"
 
 #ifdef ESP_PLATFORM
 #include "freertos/FreeRTOS.h"
@@ -13,9 +14,11 @@
 
 // Forward declaration
 void init_audio();
+void serial_console_task(void* pvParameters);
 
 // Global instance
 CloudSeed::ReverbController* reverb = nullptr;
+Generator* generator = nullptr;
 
 void app_main_setup() {
     printf("Initializing CloudSeed Reverb...\n");
@@ -28,8 +31,16 @@ void app_main_setup() {
     // ReverbController allocates memory in constructor
     reverb = new CloudSeed::ReverbController(CLOUDSEED_SAMPLERATE);
 
+    // Initialize Generator
+    generator = new Generator(CLOUDSEED_SAMPLERATE);
+
     // Initialize Audio
     init_audio();
+
+#ifdef ESP_PLATFORM
+    // Start serial console task
+    xTaskCreate(serial_console_task, "serial_console", 4096, NULL, 5, NULL);
+#endif
 
     printf("CloudSeed Reverb Started.\n");
 }
