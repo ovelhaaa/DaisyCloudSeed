@@ -1,0 +1,3 @@
+#pragma once
+#define CLOUDSEED_SAMPLERATE 48000
+#define CLOUDSEED_BUFFER_SIZE 256
