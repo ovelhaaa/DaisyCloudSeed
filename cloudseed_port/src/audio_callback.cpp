@@ -1,5 +1,6 @@
 #include "cloudseed_config.h"
 #include <CloudSeed/ReverbController.h>
+#include "Generator.h"
 
 #ifdef ESP_PLATFORM
 #include <driver/i2s_std.h>
@@ -17,6 +18,7 @@
 
 // Global reverb controller
 extern CloudSeed::ReverbController* reverb;
+extern Generator* generator;
 
 // Buffers
 float inBuffer[CLOUDSEED_BUFFER_SIZE * 2]; // Stereo
@@ -71,6 +73,16 @@ void audio_task(void *pvParameters) {
             // Convert int16 to float
             for (int i = 0; i < CLOUDSEED_BUFFER_SIZE * 2; i++) {
                 inBuffer[i] = (float)i2sReadBuffer[i] / 32768.0f;
+            }
+
+            // Mix Generator
+            if (generator) {
+                for (int i = 0; i < CLOUDSEED_BUFFER_SIZE; i++) {
+                    float sample = generator->Process();
+                    // Add to input (Simple Mix)
+                    inBuffer[i*2] += sample;
+                    inBuffer[i*2+1] += sample;
+                }
             }
 
             // Process Reverb
